@@ -32,4 +32,4 @@ if (problems.length) { // one retry; whatever is still wrong is recorded in the 
 }
 const minute = Object.fromEntries(d.events.map(e => [e.id, e.min]));
 script.scenes.forEach(c => c.minute = Math.round(minute[c.at] ?? 0));
-console.log(JSON.stringify({ ...script, stats: d.stats, firstProblems: first, problems, cost: spent() }, null, 1));
+console.log(JSON.stringify({ ...script, stats: d.stats, firstProblems: first, problems, tokens: spent() }, null, 1));

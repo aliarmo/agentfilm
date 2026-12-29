@@ -4,7 +4,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const here = import.meta.dirname, root = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects'), args = process.argv.slice(2), help = args.some(a => a === '-h' || a === '--help');
 const li = args.findIndex(a => a.startsWith('--lang')), lang = li < 0 ? 'en' : args[li].split('=')[1] ?? args[li + 1]; if (li >= 0) args.splice(li, args[li].includes('=') ? 1 : 2);
 const arg = args[0];
-const SCAN = 60, SHOW = 15, MIN_EVENTS = 12, COST = 'about 2 minutes and $1 of model usage';
+const SCAN = 60, SHOW = 15, MIN_EVENTS = 12, COST = 'about 2 minutes, 95k-150k input and 45k-55k output tokens';
 const die = m => { console.error(m); process.exit(1) }, short = f => path.basename(f, '.jsonl').slice(0, 8);
 if (args.some(a => a.startsWith('-')) || args.length > 1 || !['en', 'zh'].includes(lang)) { console.log(`Turn a Claude Code session into a pixel-art short.
 
@@ -71,6 +71,6 @@ for (let i = 2; fs.existsSync(out); i++) out = `${base}-${i}`;
 console.log(`\nFilming ${short(file)}: ${COST}`);
 const t0 = Date.now(), code = await new Promise(ok => spawn(process.execPath, [path.join(here, 'src', 'make.mjs'), file, out], { stdio: 'inherit', env: { ...process.env, FILM_LANG: lang } }).on('close', ok));
 if (code) die(`\nNo film this time, see the message above. Partial files are in ${out}`);
-const cost = ['script', 'art', 'crew'].reduce((a, f) => a + (JSON.parse(fs.readFileSync(path.join(out, f + '.json'))).cost || 0), 0), page = path.join(out, 'index.html');
-console.log(`\nDone in ${Math.round((Date.now() - t0) / 1000)}s, about $${cost.toFixed(2)} of model usage\n${page}\nWatch it once before you share it: redaction is best effort.`);
+const used = ['script', 'art', 'crew'].map(f => JSON.parse(fs.readFileSync(path.join(out, f + '.json'))).tokens), k = side => Math.round(used.reduce((a, t) => a + t[side], 0) / 1000) + 'k', page = path.join(out, 'index.html');
+console.log(`\nDone in ${Math.round((Date.now() - t0) / 1000)}s, ${k('input')} input + ${k('output')} output tokens\n${page}\nWatch it once before you share it: redaction is best effort.`);
 if (process.stdout.isTTY) { const [c, ...a] = { darwin: ['open'], win32: ['cmd', '/c', 'start', ''] }[process.platform] || ['xdg-open']; spawn(c, [...a, page], { stdio: 'ignore', detached: true }).on('error', () => {}).unref() }

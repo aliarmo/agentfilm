@@ -46,7 +46,7 @@ The closing shot shows every subagent and whether it delivered. Those head count
 
 ## Cost
 
-The film runs about 40 seconds. **Making** it took 1.5 to 2.5 minutes and $0.77 to $1.16 of model usage in 10 test runs on 4 sessions (6 to 128 minutes of agent work). Yours may differ. On a subscription this counts towards your usage limits.
+About **95k-150k input tokens** (cached ones included) **and 45k-55k output tokens** per film, measured on 4 sessions. Most of it goes into painting the props. Making a film takes about 2 minutes.
 
 ## Limits
 

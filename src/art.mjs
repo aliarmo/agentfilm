@@ -55,4 +55,4 @@ const visuals = s.scenes.map((c, i) => {
   return used.every(okNum) ? v : back('number is not in the caption', show);
 });
 const crew = Object.fromEntries(board.crew.filter(c => ok.has(c.prop)).map(c => [c.name, c.prop]));
-console.log(JSON.stringify({ props, crew, visuals, dropped, cost: spent() }, null, 1));
+console.log(JSON.stringify({ props, crew, visuals, dropped, tokens: spent() }, null, 1));
