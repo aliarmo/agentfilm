@@ -4,7 +4,7 @@
 
 ![A film made by agentfilm](docs/pelican.gif)
 
-*Above: a real session. 4 agents draw a pelican, blindfolded judges vote, the winner gets one revision.*
+*Above: a real session. 4 agents draw a pelican, blind judges vote, the winner gets one revision.*
 
 Your agents worked for an hour, sent out a dozen subagents, hit a wall and changed course. The log is thousands of lines. agentfilm tells the story: who did what, what broke, how it was fixed, and whether to trust the result.
 

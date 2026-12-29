@@ -14,7 +14,7 @@ visuals: one per scene, same order. effect is one of:
 - number: from is crossed out and becomes to (from may be empty, which just reveals to); a is what the number is about
 - tally: how many of a batch are good and bad: good, bad are counts, a is what is counted
 - team: subagents take the stage with their props and routes. Always use it for split, work, return, blocked and partial scenes with subagents
-Do not repeat the same effect with the same prop in neighbouring scenes. Numbers in the picture must already be in that scene's caption or say, as digits. The picture must not be more dramatic than the caption: if there are only gaps, do not use broken.`,
+Do not repeat the same effect with the same prop in neighbouring scenes. Numbers in the picture must already be in that scene's caption or say, as digits. The picture must not be more dramatic than the caption: if there are only gaps, do not use broken. gap means part of the result is missing or unknown; a finished result with small flaws is not a gap, use inspect or show.`,
   JSON.stringify({ title: s.title, scenes: s.scenes.map(c => ({ kind: c.kind, caption: c.caption, say: c.say, actors: c.actors, evidence: c.evidence.map(id => (by[id] || '').slice(0, 260)) })) }),
   obj(['props', 'crew', 'visuals'], { crew: arr(obj(['name', 'prop'], { name: str, prop: str })), props: arr(obj(['id', 'name', 'draw'], { id: str, name: str, draw: str })), visuals: arr(obj(['effect'], { effect: { enum: ['show', 'build', 'inspect', 'broken', 'gap', 'swap', 'versus', 'number', 'tally', 'team'] }, a: str, b: str, from: str, to: str, score: arr({ type: 'number' }), good: { type: 'integer' }, bad: { type: 'integer' } })) }));
 
