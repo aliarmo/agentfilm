@@ -1,0 +1,8 @@
+node_modules/
+agentfilm-out/
+*.jsonl
+digest.json
+script.json
+art.json
+crew.json
+.DS_Store

@@ -1,0 +1,16 @@
+{
+  "name": "agentfilm",
+  "version": "0.1.0",
+  "description": "Turn a Claude Code session into a 40-second pixel-art short",
+  "type": "module",
+  "bin": { "agentfilm": "cli.mjs" },
+  "files": ["cli.mjs", "src"],
+  "engines": { "node": ">=22.2" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["claude-code", "ai-agents", "subagents", "pixel-art", "visualization", "animation"],
+  "author": "aliarmo",
+  "license": "MIT",
+  "homepage": "https://github.com/aliarmo/agentfilm",
+  "publishConfig": { "registry": "https://registry.npmjs.org/", "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/aliarmo/agentfilm.git" }
+}
