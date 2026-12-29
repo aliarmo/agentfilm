@@ -4,7 +4,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const here = import.meta.dirname, root = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects'), args = process.argv.slice(2), help = args.some(a => a === '-h' || a === '--help');
 const li = args.findIndex(a => a.startsWith('--lang')), lang = li < 0 ? 'en' : args[li].split('=')[1] ?? args[li + 1]; if (li >= 0) args.splice(li, args[li].includes('=') ? 1 : 2);
 const arg = args[0];
-const SCAN = 60, SHOW = 15, MIN_EVENTS = 12, COST = 'about 2-5 minutes and $0.5-1.2 of model usage';
+const SCAN = 60, SHOW = 15, MIN_EVENTS = 12, COST = 'about 2 minutes and $1 of model usage';
 const die = m => { console.error(m); process.exit(1) }, short = f => path.basename(f, '.jsonl').slice(0, 8);
 if (args.some(a => a.startsWith('-')) || args.length > 1 || !['en', 'zh'].includes(lang)) { console.log(`Turn a Claude Code session into a pixel-art short.
 

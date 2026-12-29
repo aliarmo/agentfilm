@@ -12,7 +12,7 @@ Your agents worked for an hour, sent out a dozen subagents, hit a wall and chang
 npx agentfilm
 ```
 
-It lists your recent sessions and marks the most eventful one with ★. Press Enter, wait a few minutes, and the film opens in your browser. **Save video** downloads it as MP4 (WebM in browsers that cannot record MP4).
+It lists your recent sessions and marks the most eventful one with ★. Press Enter, wait about 2 minutes, and the film opens in your browser. **Save video** downloads it as MP4 (WebM in browsers that cannot record MP4).
 
 [中文说明](README.zh-CN.md)
 
@@ -46,7 +46,7 @@ The closing shot shows every subagent and whether it delivered. Those head count
 
 ## Cost
 
-About 2 to 5 minutes and $0.50 to $1.20 of model usage per film, measured on sessions of up to 128 minutes. On a subscription this counts towards your usage limits.
+The film runs about 40 seconds. **Making** it took 1.5 to 2.5 minutes and $0.77 to $1.16 of model usage in 10 test runs on 4 sessions (6 to 128 minutes of agent work). Yours may differ. On a subscription this counts towards your usage limits.
 
 ## Limits
 
