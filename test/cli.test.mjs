@@ -41,3 +41,9 @@ test('player draws every kind of scene in both languages without undefined text'
     assert.ok(seen.length > 100); assert.deepEqual(seen.filter(s => /undefined|NaN|null/.test(s)), []);
   }
 });
+test('mp4 writer: boxes nest correctly and the sample offset points at the data', async () => {
+  const src = fs.readFileSync(path.join(root, 'src/player.html'), 'utf8'), mp4 = new Function(src.match(/function mp4\([\s\S]*?\n}/)[0] + ';return mp4')();
+  const b = Buffer.from(await mp4([{ data: new Uint8Array([1, 2, 3]), key: true }, { data: new Uint8Array([4, 5]), key: false }], new Uint8Array([1, 77, 0, 40]), 1280, 720, 30).arrayBuffer());
+  const top = []; for (let i = 0; i < b.length; i += b.readUInt32BE(i)) top.push(b.toString('latin1', i + 4, i + 8)); assert.deepEqual(top, ['ftyp', 'moov', 'mdat']);
+  assert.deepEqual([...b.subarray(b.readUInt32BE(b.indexOf('stco') + 12))], [1, 2, 3, 4, 5]);
+});

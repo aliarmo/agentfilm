@@ -17,8 +17,8 @@ const DATA={"lang":"en","title":"The pelican bike contest","cast":[{"name":"Arti
 const NOTEXT=new URLSearchParams(location.search).has('notext');
 const S=4,INTRO=2,LEN=4.4,N=DATA.scenes.length,END=INTRO+N*LEN+1,ctx=document.getElementById('c').getContext('2d');
 const C={ink:'#23303a',cream:'#f4ecd8',yellow:'#f2c14e',blue:'#3d7ea6',green:'#4f9d69',red:'#d1495b',grey:'#8d99a0',wood:'#a9713f',woodD:'#7d4f2a'};
-const ZH=DATA.lang==='zh',UI=ZH?{main:'主 agent',user:'用户',sub:'个子 agent',more:n=>`还有 ${n} 个帮手`,min:n=>`第 ${n} 分钟`,intro:`一次真实的 Agent 工作 · ${DATA.minutes} 分钟 · ${DATA.tools} 次工具调用`,play:'播放',pause:'暂停',again:'重播',save:'下载视频',saving:'录制中，请别切走',seek:'播放进度',speed:'播放速度'}
-  :{main:'main agent',user:'user',sub:'subagents',more:n=>`+${n} more`,min:n=>`min ${n}`,intro:`A real agent session · ${DATA.minutes} min · ${DATA.tools} tool calls`,play:'Play',pause:'Pause',again:'Replay',save:'Save video',saving:'Recording, keep this tab open',seek:'Seek',speed:'Speed'};
+const ZH=DATA.lang==='zh',UI=ZH?{main:'主 agent',user:'用户',sub:'个子 agent',more:n=>`还有 ${n} 个帮手`,min:n=>`第 ${n} 分钟`,intro:`一次真实的 Agent 工作 · ${DATA.minutes} 分钟 · ${DATA.tools} 次工具调用`,play:'播放',pause:'暂停',again:'重播',save:'下载视频',making:'生成中',saving:'录制中，请别切走',nosave:'此浏览器无法保存',seek:'播放进度',speed:'播放速度'}
+  :{main:'main agent',user:'user',sub:'subagents',more:n=>`+${n} more`,min:n=>`min ${n}`,intro:`A real agent session · ${DATA.minutes} min · ${DATA.tools} tool calls`,play:'Play',pause:'Pause',again:'Replay',save:'Save video',making:'Saving',saving:'Recording, keep this tab open',nosave:'This browser cannot save video',seek:'Seek',speed:'Speed'};
 const KIND=ZH?{ask:'提问',split:'分工',work:'干活',blocked:'受阻',partial:'有缺口',return:'交回',check:'检查',turn:'转折',deliver:'交付',crew:'全员'}:{ask:'Ask',split:'Split',work:'Work',blocked:'Blocked',partial:'Gaps',return:'Report',check:'Check',turn:'Turn',deliver:'Result',crew:'Crew'};
 const FONT='"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 const clamp=v=>Math.max(0,Math.min(1,v)),seg=(t,a,b)=>clamp((t-a)/(b-a)),lerp=(a,b,k)=>a+(b-a)*k;
@@ -125,14 +125,44 @@ function render(t){
   flow(i,s);px(0,150,320,30,C.ink);ctx.globalAlpha=.25+.75*seg(s,0,.25);text(c.caption,160,165,44,C.cream);ctx.globalAlpha=1;if(i===N-1)text('npx agentfilm',317,145,18,'rgba(35,48,58,.6)','right')}
 window.renderAt=render;window.END=END;
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search);document.title=DATA.title;document.documentElement.lang=ZH?'zh-CN':'en';$('seek').ariaLabel=UI.seek;$('speed').ariaLabel=UI.speed;$('save').textContent=UI.save;$('c').setAttribute('aria-label',DATA.scenes.map(c=>c.caption).join('. '));$('seek').max=END;
-let t=+q.get('t')||0,playing=!q.has('t')&&!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,last=0,recording=null;
-const lab=()=>$('play').textContent=playing?UI.pause:t>=END?UI.again:UI.play,toggle=()=>{if(recording)return;if(!playing&&t>=END)t=0;playing=!playing;lab()};
+let t=+q.get('t')||0,playing=!q.has('t')&&!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,last=0,saving=false,recorder=null;
+const lab=()=>$('play').textContent=playing?UI.pause:t>=END?UI.again:UI.play,toggle=()=>{if(saving)return;if(!playing&&t>=END)t=0;playing=!playing;lab()};
 $('play').onclick=$('c').onclick=toggle;$('speed').onclick=e=>{speed=speed===1?2:speed===2?.5:1;e.target.textContent=speed+'×'};$('seek').oninput=e=>{t=+e.target.value;playing=false;lab()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
-// Record the canvas in real time. MP4 where the browser can, otherwise WebM. Hidden tabs stop drawing, so pause the recorder with them.
-$('save').onclick=()=>{const type=['video/mp4;codecs=avc1.4d0028','video/mp4','video/webm'].find(m=>window.MediaRecorder?.isTypeSupported(m));if(!type)return $('save').textContent='MediaRecorder unavailable';
-  const parts=[],rec=new MediaRecorder($('c').captureStream(30),{mimeType:type,videoBitsPerSecond:2e6}),bar=[...document.querySelectorAll('.bar>*')],hide=()=>document.hidden?rec.pause():rec.resume();
-  rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{document.removeEventListener('visibilitychange',hide);bar.forEach(b=>b.disabled=false);recording=null;$('save').textContent=UI.save;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='agentfilm.'+(type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60e3)};
-  bar.forEach(b=>b.disabled=true);$('save').textContent=UI.saving;document.addEventListener('visibilitychange',hide);recording=rec;t=0;speed=1;$('speed').textContent='1×';playing=true;lab();rec.start()};
-function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(playing){t=Math.min(END,t+dt*speed);if(t>=END){playing=false;lab();if(recording)setTimeout(()=>recording?.stop(),500)}}$('seek').value=t;render(t);requestAnimationFrame(loop)}lab();requestAnimationFrame(loop);
+// Minimal MP4 writer: one H.264 track, constant frame rate, moov first. samples = [{data,key}], avcC = decoder config from the encoder.
+function mp4(samples,avcC,w,h,fps){
+  const u16=n=>[n>>8&255,n&255],u32=n=>[n>>>24,n>>>16&255,n>>>8&255,n&255],z=n=>Array(n).fill(0),str=s=>[...s].map(c=>c.charCodeAt(0));
+  const box=(type,...parts)=>{const b=parts.flat();return[...u32(b.length+8),...str(type),...b]},full=(type,flags,...parts)=>box(type,u32(flags),...parts);
+  const n=samples.length,dur=u32(n),scale=u32(fps),matrix=[1,0,0,0,1,0,0,0,0x4000].flatMap((v,i)=>u32(i===8?0x40000000:v*65536)),keys=samples.flatMap((s,i)=>s.key?[i+1]:[]);
+  const ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41'));
+  const moov=offset=>box('moov',full('mvhd',0,z(8),scale,dur,u32(65536),u16(256),z(10),matrix,z(24),u32(2)),box('trak',full('tkhd',3,z(8),u32(1),z(4),dur,z(16),matrix,u32(w*65536),u32(h*65536)),box('mdia',full('mdhd',0,z(8),scale,dur,u16(0x55c4),z(2)),full('hdlr',0,z(4),str('vide'),z(12),str('video'),z(1)),box('minf',full('vmhd',1,z(8)),box('dinf',full('dref',0,u32(1),full('url ',1))),box('stbl',
+    full('stsd',0,u32(1),box('avc1',z(6),u16(1),z(16),u16(w),u16(h),u32(0x480000),u32(0x480000),z(4),u16(1),z(32),u16(24),u16(0xffff),box('avcC',[...avcC]))),
+    full('stts',0,u32(1),u32(n),u32(1)),full('stss',0,u32(keys.length),keys.flatMap(u32)),full('stsc',0,u32(1),u32(1),u32(n),u32(1)),full('stsz',0,u32(0),u32(n),samples.flatMap(s=>u32(s.data.length))),full('stco',0,u32(1),u32(offset)))))));
+  const size=samples.reduce((a,s)=>a+s.data.length,0),head=ftyp.length+moov(0).length+8;
+  return new Blob([new Uint8Array([...ftyp,...moov(head),...u32(size+8),...str('mdat')]),...samples.map(s=>s.data)],{type:'video/mp4'});
+}
+// Fast path: draw and encode frame by frame, no waiting for playback. Returns null when the browser cannot do it.
+async function encodeFilm(progress){
+  const fps=30,canvas=$('c'),n=Math.ceil((END+.5)*fps),config={codec:'avc1.4d0028',width:canvas.width,height:canvas.height,bitrate:2e6,framerate:fps};
+  try{
+    if(!(await window.VideoEncoder?.isConfigSupported(config))?.supported)return null;
+    let avcC,last=-1,failed;const samples=[],enc=new VideoEncoder({error:e=>failed=e,output:(c,meta)=>{if(meta?.decoderConfig?.description)avcC??=new Uint8Array(ArrayBuffer.isView(meta.decoderConfig.description)?meta.decoderConfig.description.buffer:meta.decoderConfig.description);if(c.timestamp<=last)failed=Error('reordered frames');last=c.timestamp;const data=new Uint8Array(c.byteLength);c.copyTo(data);samples.push({data,key:c.type==='key'})}});
+    enc.configure(config);
+    for(let i=0;i<n&&!failed;i++){render(Math.min(END,i/fps));const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();
+      if(enc.encodeQueueSize>8)await new Promise(r=>enc.addEventListener('dequeue',r,{once:true}));if(i%30===0){progress(i/n);await new Promise(r=>{const m=new MessageChannel();m.port1.onmessage=r;m.port2.postMessage(0)})}}
+    if(!failed)await enc.flush();
+    return failed||!avcC||samples.length!==n?null:mp4(samples,avcC,canvas.width,canvas.height,fps);
+  }catch{return null}
+}
+// Fallback: record the canvas in real time. Hidden tabs stop drawing, so pause the recorder with them.
+const recordFilm=()=>new Promise(ok=>{const type=['video/mp4;codecs=avc1.4d0028','video/mp4','video/webm'].find(m=>window.MediaRecorder?.isTypeSupported(m));if(!type)return ok(null);
+  const parts=[],rec=new MediaRecorder($('c').captureStream(30),{mimeType:type,videoBitsPerSecond:2e6}),hide=()=>document.hidden?rec.pause():rec.resume();
+  rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{document.removeEventListener('visibilitychange',hide);recorder=null;ok(new Blob(parts,{type}))};
+  document.addEventListener('visibilitychange',hide);recorder=rec;t=0;speed=1;$('speed').textContent='1×';playing=true;rec.start()});
+$('save').onclick=async()=>{const bar=[...document.querySelectorAll('.bar>*')],at=t;bar.forEach(b=>b.disabled=true);playing=false;saving=true;lab();
+  let film=await encodeFilm(p=>$('save').textContent=`${UI.making} ${Math.round(p*100)}%`);
+  if(!film){$('save').textContent=UI.saving;film=await recordFilm()}
+  saving=false;playing=false;t=at;lab();bar.forEach(b=>b.disabled=false);$('save').textContent=film?UI.save:UI.nosave;if(!film)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(film);a.download='agentfilm.'+(film.type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60e3)};
+function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(playing){t=Math.min(END,t+dt*speed);if(t>=END){playing=false;lab();if(recorder)setTimeout(()=>recorder?.stop(),500)}}if(!saving||recorder){$('seek').value=t;render(t)}requestAnimationFrame(loop)}lab();requestAnimationFrame(loop);
 </script></body></html>

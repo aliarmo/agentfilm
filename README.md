@@ -12,7 +12,7 @@ Your agents worked for an hour, sent out a dozen subagents, hit a wall and chang
 npx agentfilm
 ```
 
-It lists your recent sessions and marks the most eventful one with ★. Press Enter, wait about 2 minutes, and the film opens in your browser. **Save video** downloads it as MP4 (WebM in browsers that cannot record MP4).
+It lists your recent sessions and marks the most eventful one with ★. Press Enter, wait about 2 minutes, and the film opens in your browser. **Save video** downloads it as MP4, in about 4 seconds on our test Mac. Browsers without WebCodecs record it in real time instead, as MP4 or WebM.
 
 [中文说明](README.zh-CN.md)
 
